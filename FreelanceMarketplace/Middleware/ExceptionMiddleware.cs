@@ -30,7 +30,7 @@ namespace FreelanceMarketplace.Middleware
                 var response = new
                 {
                     message = "An unexpected server error occurred. Please try again later.",
-                    error = ex.Message // (In production, you usually hide the exact error from users)
+                    error = ex.Message // (In production, we usually hide the exact error from users)
                 };
 
                 var json = JsonSerializer.Serialize(response);

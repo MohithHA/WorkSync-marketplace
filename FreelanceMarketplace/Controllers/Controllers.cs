@@ -41,7 +41,8 @@ namespace FreelanceMarketplace.Controllers
                     Id = u.Id,
                     Name = u.Name,
                     Email = u.Email,
-                    Role = u.Role
+                    Role = u.Role,
+                    Status = u.Status.ToString()
                 })
                 .ToListAsync();
 
@@ -78,9 +79,9 @@ namespace FreelanceMarketplace.Controllers
         
         [HttpGet("freelancers")]
         public async Task<IActionResult> GetFreelancers(
-    [FromQuery] FreelancerCategory? category, // NEW: Allow filtering by category!
-    [FromQuery] int pageNumber = 1,
-    [FromQuery] int pageSize = 5)
+        [FromQuery] FreelancerCategory? category, // NEW: Allow filtering by category!
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 5)
         {
             // 1. Start with the base query (All Freelancers)
             var query = _db.Users.Where(user => user.Role == UserRole.Freelancer);
@@ -111,6 +112,29 @@ namespace FreelanceMarketplace.Controllers
 
 
 
+        [Authorize]
+        [HttpGet("me")]
+        public async Task<IActionResult> GetMyProfile()
+        {
+            var userIdStr = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out int userId))
+            {
+                return Unauthorized();
+            }
+            
+            var user = await _db.Users.FindAsync(userId);
+            if (user == null) return NotFound();
+            
+            return Ok(new {
+                Id = user.Id,
+                Name = user.Name,
+                Email = user.Email,
+                Role = user.Role,
+                Skills = user.Skills,
+                Category = user.Category
+            });
+        }
+
         [Authorize] // Any logged-in user can update their own profile
         [HttpPut("profile")]
         public async Task<IActionResult> UpdateProfile(UpdateProfileDto dto)
@@ -125,6 +149,11 @@ namespace FreelanceMarketplace.Controllers
             // 3. Update the fields
             user.Name = dto.Name;
             user.Skills = dto.Skills;
+
+            if (!string.IsNullOrEmpty(dto.Email))
+            {
+                user.Email = dto.Email;
+            }
 
             // Safety check: Only freelancers should have a category
             if (user.Role == UserRole.Freelancer)
@@ -141,5 +170,23 @@ namespace FreelanceMarketplace.Controllers
 
             return Ok("Profile updated successfully!");
         }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPut("{id}/toggle-status")]
+        public async Task<IActionResult> ToggleStatus(int id)
+        {
+            var user = await _db.Users.FindAsync(id);
+            if (user == null) return NotFound();
+
+            // Prevent Admins from banning themselves!
+            if (user.Role == UserRole.Admin) return BadRequest("Administrator accounts cannot be deactivated.");
+
+            // Flip the status
+            user.Status = (user.Status == UserStatus.Active) ? UserStatus.Banned : UserStatus.Active;
+
+            await _db.SaveChangesAsync();
+            return Ok(new { newStatus = user.Status.ToString() });
+        }
+
     }
 }

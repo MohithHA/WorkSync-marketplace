@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Stripe.Checkout;
 using Stripe;
@@ -30,14 +30,14 @@ namespace FreelanceMarketplace.Controllers
         {
             StripeConfiguration.ApiKey = _config["Stripe:SecretKey"];
 
-            // 1. Find the Job and verify ownership
+            // Find the Job and verify ownership
             var job = await _db.Jobs.FindAsync(request.JobId);
             if (job == null) return NotFound("Job not found");
 
             var loggedInUserId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             if (job.ClientId != loggedInUserId) return StatusCode(403, "You only pay for your own jobs.");
 
-            // 2. NEW LOGIC: Find the BidAmount the client actually agreed to
+            //  NEW LOGIC: Find the BidAmount the client actually agreed to
             if (job.AssignedFreelancerId == null)
                 return BadRequest("No freelancer was ever assigned to this job.");
 
@@ -47,7 +47,7 @@ namespace FreelanceMarketplace.Controllers
             if (acceptedApplication == null)
                 return BadRequest("The accepted bid application could not be found.");
 
-            // 3. Define the Stripe Checkout experience
+            //  Define the Stripe Checkout experience
             var domain = "https://localhost:7228";
 
             var options = new SessionCreateOptions
@@ -61,7 +61,7 @@ namespace FreelanceMarketplace.Controllers
                 {
                     // FIXED: We now use acceptedApplication.BidAmount instead of job.Budget
                     UnitAmount = (long)(acceptedApplication.BidAmount * 100),
-                    Currency = "usd",
+                    Currency = "inr",
                     ProductData = new SessionLineItemPriceDataProductDataOptions
                     {
                         Name = $"Freelance Payment: {job.Title}",

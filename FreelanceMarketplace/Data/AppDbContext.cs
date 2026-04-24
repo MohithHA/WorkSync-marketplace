@@ -1,6 +1,5 @@
-﻿using FreelanceMarketplace.Models;
+using FreelanceMarketplace.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
 
 namespace FreelanceMarketplace.Data
 {
@@ -13,6 +12,7 @@ namespace FreelanceMarketplace.Data
         public DbSet<User> Users { get; set; }
         public DbSet<Job> Jobs { get; set; }
         public DbSet<JobApplication> JobApplications { get; set; }
+        public DbSet<Payment> Payments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -22,7 +22,7 @@ namespace FreelanceMarketplace.Data
                 .HasForeignKey(j => j.FreelancerId)
                 .OnDelete(DeleteBehavior.NoAction);
 
-            //Tell Entity Framework to secretly use strings
+            // 🚀 THESE MUST BE HERE because your DB uses NVARCHAR for these fields
             modelBuilder.Entity<User>()
                 .Property(u => u.Role)
                 .HasConversion<string>();
@@ -34,10 +34,6 @@ namespace FreelanceMarketplace.Data
             modelBuilder.Entity<User>()
                 .Property(u => u.Category)
                 .HasConversion<string>();
-
-
-
         }
-        public DbSet<Payment> Payments { get; set; }
     }
 }

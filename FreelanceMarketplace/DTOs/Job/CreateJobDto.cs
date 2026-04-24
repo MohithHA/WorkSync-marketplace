@@ -12,7 +12,7 @@ public class CreateJobDto
     public string Description { get; set; }
 
     [Required]
-    [Range(10, 100000, ErrorMessage = "Budget must be a realistic number between $10 and $100,000.")]
+    [Range(10, 100000, ErrorMessage = "Budget must be a realistic number between ?10 and ?100,000.")]
     public decimal Budget { get; set; }
 
     [Required(ErrorMessage = "Job category is required.")]

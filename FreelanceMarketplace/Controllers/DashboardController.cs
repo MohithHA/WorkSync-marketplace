@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using FreelanceMarketplace.Data;
@@ -10,7 +10,7 @@ namespace FreelanceMarketplace.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize] // Every dashboard requires you to be logged in
+    [Authorize]
     public class DashboardController : ControllerBase
     {
         private readonly AppDbContext _db;
@@ -21,7 +21,7 @@ namespace FreelanceMarketplace.Controllers
         }
 
         [Authorize(Roles = "Admin")]
-        [HttpGet("admin")] // Only a high-level Client/Admin can see platform totals
+        [HttpGet("admin")]
         public async Task<IActionResult> GetAdminStats()
         {
             var stats = new AdminDashboardDto

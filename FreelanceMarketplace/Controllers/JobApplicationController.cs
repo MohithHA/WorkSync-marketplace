@@ -13,11 +13,11 @@ namespace FreelanceMarketplace.Controllers
     public class JobApplicationController : ControllerBase
     {
         private readonly AppDbContext _db;
-
         public JobApplicationController(AppDbContext db)
         {
             _db = db;
         }
+
 
         [Authorize(Roles = "Freelancer")]
         [HttpPost]
@@ -57,7 +57,6 @@ namespace FreelanceMarketplace.Controllers
         {
             var loggedInUserId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value);
             var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
-
             var query = _db.JobApplications.AsQueryable();
 
             if (role == "Freelancer")
@@ -69,20 +68,19 @@ namespace FreelanceMarketplace.Controllers
                 query = query.Where(a => a.Job.ClientId == loggedInUserId);
             }
 
-          
             var apps = await query
-                .Include(a => a.Job)         // 🚀 Join with Job table
-                .Include(a => a.Freelancer)  // 🚀 Join with User table
+                .Include(a => a.Job)         //  Join with Job table
+                .Include(a => a.Freelancer)  //  Join with User table
                 .Select(a => new JobApplicationDto
                 {
                     Id = a.Id,
                     JobId = a.JobId,
-                    JobTitle = a.Job.Title,       // 🚀 Grab the title
+                    JobTitle = a.Job.Title,       //  Grab the title
                     FreelancerId = a.FreelancerId,
-                    FreelancerName = a.Freelancer.Name, // 🚀 Grab the name
+                    FreelancerName = a.Freelancer.Name, //  Grab the name
                     Proposal = a.Proposal,
                     BidAmount = a.BidAmount,
-                    JobStatus = a.Job.Status.ToString() // <--- Added JobStatus!
+                    JobStatus = a.Job.Status.ToString() // JobStatus!
                 }).ToListAsync();
             return Ok(apps);
 

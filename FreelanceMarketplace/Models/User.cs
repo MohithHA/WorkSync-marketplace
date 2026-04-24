@@ -12,5 +12,7 @@
 
         public UserRole Role { get; set; } // Client or Freelancer
         public FreelancerCategory? Category { get; set; }
+        public UserStatus Status { get; set; } = UserStatus.Active; // Users are Active by default
+
     }
 }

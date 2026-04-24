@@ -30,6 +30,8 @@ namespace FreelanceMarketplace.Controllers
 
             if (user == null)
                 return Unauthorized("Invalid email");
+            if (user.Status == UserStatus.Banned)
+                return Unauthorized("This account has been banned by the administrator.");
 
             if (!BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
                 return Unauthorized("Invalid password");
@@ -70,7 +72,6 @@ namespace FreelanceMarketplace.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterDto dto) // Changed to async Task
         {
-            // Swapped Any for await AnyAsync
             if (await _db.Users.AnyAsync(u => u.Email == dto.Email))
                 return BadRequest("User already exists");
             var passwordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password);

@@ -14,44 +14,13 @@ namespace FreelanceMarketplace.Controllers
     {
         private readonly AppDbContext _db;
 
-        public PaymentController(AppDbContext db)
+        public PaymentController(AppDbContext db)   //dependency injection
         {
             _db = db;
         }
 
-        /*
-        [Authorize(Roles = "Client")]
-        [HttpPost]
-        public async Task<IActionResult> MakePayment(CreatePaymentDto dto)
-        {
-            // Added await and Async
-            var job = await _db.Jobs.FindAsync(dto.JobId);
 
-            if (job == null) return NotFound("Job not found");
-
-            var loggedInUserId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value);
-            if (job.ClientId != loggedInUserId) return StatusCode(403, "You can only pay for your own jobs.");
-
-            if (job.Status != JobStatus.Completed) return BadRequest("Payment can only be made for completed jobs.");
-
-            var payment = new Payment
-            {
-                JobId = dto.JobId,
-                Amount = job.Budget, // We fixed this in the last step!
-                Status = "Completed",
-                PaymentDate = DateTime.Now
-            };
-
-            _db.Payments.Add(payment);
-
-            // Added await and Async
-            await _db.SaveChangesAsync();
-
-            return Ok("Payment successful.");
-        }
-        */
-
-        [Authorize] // <-- Note: We removed (Roles = "Client") so both can use it!
+        [Authorize] // both the client and freelancer can view payments
         [HttpGet]
         public async Task<IActionResult> GetPayments()
         {
@@ -63,7 +32,7 @@ namespace FreelanceMarketplace.Controllers
                 .ThenInclude(j => j.Client)
                 .AsQueryable();
 
-            // 1. Filter the database depending on who is asking
+            //  Filter the database depending on who is asking
             if (role == "Client")
             {
                 query = query.Where(p => p.Job.ClientId == loggedInUserId);
@@ -77,7 +46,7 @@ namespace FreelanceMarketplace.Controllers
                 return Forbid();
             }
 
-            // 2. Map the data directly into our shiny new DTO
+            //  Map the data directly into our  new DTO
             var payments = await query.Select(p => new PaymentDto
             {
                 Id = p.Id,

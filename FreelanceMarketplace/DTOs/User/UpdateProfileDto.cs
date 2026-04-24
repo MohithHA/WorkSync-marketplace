@@ -1,4 +1,4 @@
-﻿using FreelanceMarketplace.Models;
+using FreelanceMarketplace.Models;
 using System.ComponentModel.DataAnnotations;
 
 namespace FreelanceMarketplace.Controllers
@@ -8,6 +8,8 @@ namespace FreelanceMarketplace.Controllers
         [Required]
         [MaxLength(50)]
         public string Name { get; set; }
+
+        public string? Email { get; set; }
 
         public string? Skills { get; set; }
 
